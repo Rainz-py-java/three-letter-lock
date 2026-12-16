@@ -3,64 +3,129 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Three Letter Lock</title>
+<meta name="theme-color" content="#0a1020">
+<title>Codebreaker — Crack the hidden code</title>
 <style>
-:root{color-scheme:dark;--bg:#10131c;--panel:#1a2030;--line:#313b52;--text:#f2f4fa;--muted:#aab4c8;--accent:#9c8cff;--good:#70e0b2;--bad:#ff8793}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#292444 0%,var(--bg) 60%);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text)}
-.card{width:min(100%,460px);padding:32px;border:1px solid var(--line);border-radius:24px;background:color-mix(in srgb,var(--panel) 94%,transparent);box-shadow:0 24px 80px #0006}header{text-align:center;margin-bottom:26px}.badge{display:inline-block;color:#d4ceff;background:#302b50;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}h1{font-size:30px;line-height:1.15;margin:14px 0 8px;letter-spacing:-.04em}header p{margin:0;color:var(--muted)}
-.lock{display:flex;justify-content:center;gap:12px;margin:26px 0}.slot{display:grid;place-items:center;width:66px;height:72px;border:1px solid var(--line);border-radius:15px;background:#111622;color:#777f92;font-size:28px;font-weight:750;letter-spacing:.08em}.slot.filled{color:var(--accent);border-color:#6459a5}.slot.win{color:var(--good);border-color:#3d9273}
-form{display:flex;gap:10px}input{min-width:0;flex:1;border:1px solid var(--line);border-radius:12px;background:#111622;padding:13px 15px;color:var(--text);font:inherit;outline:none;text-transform:lowercase}input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #9c8cff25}button{border:0;border-radius:12px;padding:12px 17px;background:var(--accent);color:#17132b;font:700 15px system-ui;cursor:pointer}button:hover{filter:brightness(1.12)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}button:disabled{opacity:.45;cursor:not-allowed}.secondary{width:100%;margin-top:14px;background:#2a3245;color:var(--text)}.status{min-height:28px;margin:16px 0 0;text-align:center;font-weight:650}.status.error{color:var(--bad)}.status.success{color:var(--good)}.meta{display:flex;justify-content:space-between;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}.meta strong{color:var(--text)}.help{text-align:center;color:var(--muted);font-size:13px;margin:20px 0 0}
+:root{color-scheme:dark;--bg:#090e1b;--panel:#111a2b;--panel2:#0c1424;--line:#24344c;--ink:#eff5ff;--muted:#9aabc3;--cyan:#5ce1d2;--gold:#ffc65c;--pink:#ff6b8a;--green:#67e3a4;--shadow:0 22px 65px #0007}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#1e3655 0,transparent 48%),var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding:25px 16px 40px}.shell{max-width:1030px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.brand{display:flex;align-items:center;gap:11px;font-size:15px;font-weight:850;letter-spacing:.13em;text-transform:uppercase}.brandmark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#52e7d4,#46a1df);color:#061521;font-size:19px;box-shadow:0 6px 20px #46d5db38}.live{color:var(--green);font-size:12px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}.live:before{content:"";display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;margin-right:8px;box-shadow:0 0 12px currentColor}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.8fr);gap:18px}.panel{background:linear-gradient(145deg,#141e31f5,#0d1626fa);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}.game{padding:clamp(20px,4vw,34px)}.eyebrow{color:var(--cyan);font-size:11px;font-weight:850;letter-spacing:.2em;text-transform:uppercase}h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.055em;margin:8px 0 10px}.subtitle{color:var(--muted);margin:0;max-width:560px}.sectionlabel{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.13em;text-transform:uppercase;margin:26px 0 10px}.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.level{position:relative;text-align:left;min-height:78px;padding:11px 12px;border-radius:13px;border:1px solid var(--line);background:#0b1422;color:var(--ink);cursor:pointer;transition:.18s}.level:hover{transform:translateY(-2px);border-color:#4d7791}.level[aria-pressed=true]{border-color:var(--cyan);background:#12303a;box-shadow:inset 0 0 0 1px #5ce1d238}.level b,.level small{display:block}.level b{font-size:13px}.level small{color:var(--muted);font-size:11px;margin-top:4px}.level[aria-pressed=true] small{color:#b2ebe5}.tag{position:absolute;right:8px;top:7px;color:var(--cyan);font-size:9px;font-weight:900;letter-spacing:.08em}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 4px}.stat{padding:10px 12px;background:#0b1422;border:1px solid #1b2b40;border-radius:12px}.stat span{display:block;color:var(--muted);font-size:10px;letter-spacing:.12em;text-transform:uppercase}.stat strong{display:block;font-size:20px;margin-top:2px}.stat strong small{font-size:11px;color:var(--muted);font-weight:600}
+.codehead{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px}.codehead .sectionlabel{margin:0}.roundmeta{color:var(--muted);font-size:12px}.code{display:flex;justify-content:center;gap:9px;padding:16px 10px;background:linear-gradient(90deg,#0b1422,#0c1729);border:1px solid #1c3046;border-radius:16px}.cell{display:grid;place-items:center;width:52px;height:58px;border:1px solid #314562;border-bottom-width:3px;border-radius:12px;background:#111d30;color:#f1f8ff;font-size:25px;font-weight:900;text-transform:uppercase}.cell.blank{color:#48607a}.cell.hinted{color:var(--gold);border-color:#94743b}.form{display:flex;gap:9px;margin-top:12px}.guess{flex:1;min-width:0;padding:13px 15px;border:1px solid #30435e;border-radius:12px;background:#080f1b;color:var(--ink);font:750 16px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.3em;text-transform:uppercase;outline:none}.guess:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #5ce1d21f}.guess::placeholder{color:#60738e;letter-spacing:.08em;font:500 13px system-ui;text-transform:none}.btn{border:0;border-radius:12px;padding:12px 19px;color:#071722;background:linear-gradient(135deg,#76f1db,#44bfd2);font:850 14px system-ui;cursor:pointer;transition:filter .16s,transform .16s}.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}.btn.secondary{background:#1a2b40;color:var(--ink);border:1px solid #30445d}.btn.hint{padding:9px 12px;font-size:12px}.actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}.hintinfo{font-size:11px;color:var(--muted)}.message{min-height:25px;margin:13px 0 2px;text-align:center;font-weight:750;color:var(--muted)}.message.good{color:var(--green)}.message.bad{color:var(--pink)}.message.note{color:var(--gold)}
+.history{display:grid;gap:7px;margin-top:12px;max-height:217px;overflow:auto;padding-right:3px}.guessrow{display:flex;align-items:center;gap:11px;padding:8px 10px;border:1px solid #1c2a3e;border-radius:11px;background:#0b1422}.row-num{width:22px;color:#71849d;font:700 11px ui-monospace,monospace}.tiles{display:flex;gap:5px}.tile{display:grid;place-items:center;width:28px;height:31px;border-radius:7px;background:#25384e;color:white;font:900 14px ui-monospace,monospace}.tile.exact{background:#168464}.tile.close{background:#9a6d1e}.feedback{margin-left:auto;color:var(--muted);font-size:11px;text-align:right}.feedback b{color:var(--ink)}
+.side{padding:20px}.side h2{font-size:16px;margin:2px 0 14px}.sidecard{padding:14px;border-radius:14px;background:#0b1422;border:1px solid #1d2d43;margin-bottom:10px}.sidecard .cap{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.12em;font-weight:800}.hero-score{display:flex;justify-content:space-between;align-items:flex-end;margin-top:7px}.hero-score strong{font-size:31px;line-height:1}.hero-score span{color:var(--cyan);font-weight:800;font-size:12px}.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mini{padding:11px 12px;border-radius:12px;background:#0b1422;border:1px solid #1d2d43}.mini span{display:block;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase}.mini strong{font-size:18px}.tip{color:var(--muted);font-size:12px;line-height:1.6}.legend{display:grid;gap:8px;margin-top:11px}.legend div{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:11px}.dot{width:10px;height:10px;border-radius:3px;background:#25384e}.dot.exact{background:#168464}.dot.close{background:#9a6d1e}.newround{width:100%;margin-top:15px}.foot{text-align:center;color:#70819a;font-size:11px;padding:18px 0 0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.side h2,.side>.tip,.legend,.tip-title{grid-column:1/-1}.sidecard{margin-bottom:9px}.levels{gap:6px}.level{padding:9px 7px}.level b{font-size:12px}.level small{font-size:10px}.cell{width:clamp(38px,10vw,52px);height:54px}.game{padding:20px}}
+@media(max-width:430px){body{padding:15px 10px 30px}.top{margin-bottom:13px}.brand{font-size:13px}.live{font-size:10px}.stats{gap:5px}.stat{padding:8px}.stat strong{font-size:17px}.level{min-height:68px}.level .tag{display:none}.side{padding:15px}}
 </style>
 </head>
 <body>
-<main class="card">
-<header><span class="badge">Mini password game</span><h1>Crack the 3-letter code</h1><p>A secret password has been generated. Can you guess it?</p></header>
-<div class="lock" aria-label="Three letter password display"><span class="slot" id="slot0">?</span><span class="slot" id="slot1">?</span><span class="slot" id="slot2">?</span></div>
-<form id="guessForm"><input id="guess" type="text" maxlength="3" minlength="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type 3 letters" aria-label="Your three-letter guess" required><button id="submit" type="submit">Guess</button></form>
-<p class="status" id="status" aria-live="polite">Enter any three letters to try.</p>
-<button class="secondary" id="newGame" type="button">New password</button>
-<div class="meta"><span>Attempts: <strong id="attempts">0</strong></span><span>Letters: <strong>A–Z</strong></span></div>
-<p class="help">The password uses three lowercase English letters.</p>
+<div class="shell">
+<div class="top"><div class="brand"><span class="brandmark">⌁</span> Codebreaker</div><div class="live">System online</div></div>
+<div class="layout">
+<main class="panel game">
+<div class="eyebrow">Security training simulator</div>
+<h1>Crack the code.</h1>
+<p class="subtitle">A secret code is locked behind the console. Read the scan results, beat the clock, and climb the difficulty ladder.</p>
+<div class="sectionlabel">Choose your mission</div>
+<div class="levels" role="group" aria-label="Choose difficulty">
+<button class="level" data-level="rookie" aria-pressed="true"><span class="tag">START</span><b>Rookie</b><small>3 letters · 10 tries</small></button>
+<button class="level" data-level="agent" aria-pressed="false"><b>Agent</b><small>4 letters · 9 tries</small></button>
+<button class="level" data-level="elite" aria-pressed="false"><b>Elite</b><small>5 letters · 8 tries</small></button>
+<button class="level" data-level="legend" aria-pressed="false"><b>Legend</b><small>6 letters · 7 tries</small></button>
+</div>
+<div class="stats"><div class="stat"><span>Score</span><strong id="score">0</strong></div><div class="stat"><span>Time</span><strong><span id="timer">00:00</span></strong></div><div class="stat"><span>Attempts</span><strong><span id="attemptCount">0</span><small id="attemptMax"> / 10</small></strong></div></div>
+<div class="codehead"><div class="sectionlabel">Encrypted code</div><div class="roundmeta" id="roundLabel">ROOKIE MISSION</div></div>
+<div class="code" id="codeDisplay" aria-label="Secret code slots"></div>
+<form class="form" id="guessForm"><label class="sr" for="guess">Enter your code guess</label><input class="guess" id="guess" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type the code" maxlength="3" required><button class="btn" id="submit">DECODE</button></form>
+<div class="actions"><button class="btn secondary hint" id="hint">◈ Request a hint <span id="hintCost">−25</span></button><span class="hintinfo" id="hintInfo">One scan per mission</span></div>
+<p class="message" id="message" aria-live="polite">Select a difficulty, then enter your first guess.</p>
+<div class="history" id="history" aria-label="Guess history"></div>
 </main>
+<aside class="panel side">
+<h2>Mission control</h2>
+<div class="sidecard"><div class="cap">Current run</div><div class="hero-score"><strong id="sideScore">0</strong><span id="statusBadge">READY</span></div><div class="tip" id="scoreHint">Fewer guesses and faster solves earn more points.</div></div>
+<div class="mini-grid"><div class="mini"><span>Win streak</span><strong id="streak">0</strong></div><div class="mini"><span>Best · <i id="bestLevel">Rookie</i></span><strong id="best">—</strong></div></div>
+<div class="sectionlabel tip-title">Scan guide</div>
+<div class="legend"><div><i class="dot exact"></i><span>Right letter, right position</span></div><div><i class="dot close"></i><span>Right letter, wrong position</span></div><div><i class="dot"></i><span>Letter is not in the code</span></div></div>
+<div class="sectionlabel tip-title">Mission rules</div><p class="tip">Codes use A–Z with no repeated letters. Each scan scores your guess like a field report. A hint reveals one slot and costs 25 points.</p>
+<button class="btn newround" id="newGame">↻ New mission</button>
+</aside>
+</div>
+<div class="foot">Your best scores and streak stay on this device.</div>
+</div>
 <script>
 (() => {
-  const alphabet = 'abcdefghijklmnopqrstuvwxyz';
-  let password = '';
-  let attempts = 0;
-  let finished = false;
-  const form = document.querySelector('#guessForm');
-  const input = document.querySelector('#guess');
-  const status = document.querySelector('#status');
-  const count = document.querySelector('#attempts');
-  const slots = [0,1,2].map(i => document.querySelector('#slot' + i));
-  const submit = document.querySelector('#submit');
-  function startGame() {
-    password = Array.from({length:3}, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join('');
-    attempts = 0; finished = false; count.textContent = '0'; input.value = '';
-    slots.forEach(slot => { slot.textContent = '?'; slot.className = 'slot'; });
-    status.textContent = 'Enter any three letters to try.'; status.className = 'status';
-    submit.disabled = false; input.disabled = false; input.focus();
+  const levels = {
+    rookie:{name:'Rookie',length:3,tries:10}, agent:{name:'Agent',length:4,tries:9},
+    elite:{name:'Elite',length:5,tries:8}, legend:{name:'Legend',length:6,tries:7}
+  };
+  const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  let level='rookie', secret='', attempts=0, score=0, seconds=0, timerId=null, started=false, finished=false, hintUsed=false, hintedIndex=-1;
+  const $=s=>document.querySelector(s);
+  const code=$('#codeDisplay'), input=$('#guess'), message=$('#message'), history=$('#history');
+  let saved={};
+  try { saved=JSON.parse(localStorage.getItem('codebreaker-save')||'{}')||{}; } catch { saved={}; }
+  function setMessage(text,kind=''){message.textContent=text;message.className='message'+(kind?' '+kind:'');}
+  function clock(){const m=String(Math.floor(seconds/60)).padStart(2,'0'),s=String(seconds%60).padStart(2,'0');$('#timer').textContent=m+':'+s;}
+  function shuffleLetters(){const bag=alphabet.split('');for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}return bag;}
+  function displaySlots(){code.replaceChildren();for(let i=0;i<levels[level].length;i++){const span=document.createElement('span');span.className='cell blank'+(i===hintedIndex?' hinted':'');span.textContent=i===hintedIndex?secret[i]:'?';code.append(span);}}
+  function refresh(){
+    $('#score').textContent=String(score);$('#sideScore').textContent=String(score);
+    $('#attemptCount').textContent=String(attempts);$('#attemptMax').textContent=' / '+levels[level].tries;
+    $('#roundLabel').textContent=levels[level].name.toUpperCase()+' MISSION';
+    $('#hintCost').textContent='−25';$('#hint').disabled=hintUsed||finished;$('#hintInfo').textContent=hintUsed?'Scan used':'One scan per mission';
+    input.maxLength=levels[level].length;input.placeholder=`Type ${levels[level].length} letters`;
+    document.querySelectorAll('.level').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.level===level)));
+    const prior=saved[level];$('#best').textContent=prior?String(prior.best||0):'—';$('#bestLevel').textContent=levels[level].name;
+    $('#streak').textContent=String(saved.streak||0);
   }
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    if (finished) return;
-    const guess = input.value.trim().toLowerCase();
-    if (!/^[a-z]{3}$/.test(guess)) {
-      status.textContent = 'Please enter exactly three letters (A–Z).'; status.className = 'status error'; input.focus(); return;
-    }
-    attempts++; count.textContent = String(attempts);
-    if (guess === password) {
-      finished = true;
-      [...guess].forEach((letter, i) => { slots[i].textContent = letter; slots[i].classList.add('win'); });
-      status.textContent = `You cracked it in ${attempts} ${attempts === 1 ? 'guess' : 'guesses'}!`; status.className = 'status success';
-      input.disabled = true; submit.disabled = true;
-    } else {
-      status.textContent = 'Not quite. Try another three-letter guess.'; status.className = 'status error';
-      input.select();
-    }
+  function newGame(nextLevel=level){
+    level=nextLevel;const cfg=levels[level];secret=shuffleLetters().slice(0,cfg.length).join('');
+    attempts=0;score=0;seconds=0;started=false;finished=false;hintUsed=false;hintedIndex=-1;
+    if(timerId){clearInterval(timerId);timerId=null;}clock();history.replaceChildren();displaySlots();input.disabled=false;$('#submit').disabled=false;
+    $('#statusBadge').textContent='READY';$('#scoreHint').textContent='Fewer guesses and faster solves earn more points.';
+    setMessage('Select a difficulty, then enter your first guess.');input.value='';refresh();input.focus();
+  }
+  function countMatches(guess){
+    let exact=0;for(let i=0;i<secret.length;i++)if(guess[i]===secret[i])exact++;
+    let shared=0;for(const c of new Set(guess))if(secret.includes(c))shared++;
+    return {exact,close:shared-exact};
+  }
+  function addHistory(guess,result){
+    const row=document.createElement('div');row.className='guessrow';
+    const n=document.createElement('span');n.className='row-num';n.textContent=String(attempts).padStart(2,'0');row.append(n);
+    const tiles=document.createElement('div');tiles.className='tiles';
+    for(let i=0;i<guess.length;i++){const t=document.createElement('span');t.className='tile '+(guess[i]===secret[i]?'exact':secret.includes(guess[i])?'close':'');t.textContent=guess[i];tiles.append(t);}row.append(tiles);
+    const fb=document.createElement('span');fb.className='feedback';fb.innerHTML=`<b>${result.exact}</b> exact · <b>${result.close}</b> misplaced`;row.append(fb);history.prepend(row);
+  }
+  function finish(won){
+    finished=true;clearInterval(timerId);timerId=null;input.disabled=true;$('#submit').disabled=true;$('#hint').disabled=true;
+    if(won){const left=levels[level].tries-attempts;const timeBonus=Math.max(0,60-seconds);score=Math.max(25,100+levels[level].length*40+left*18+timeBonus-(hintUsed?25:0));
+      saved.streak=(saved.streak||0)+1;saved[level]=saved[level]||{best:0};saved[level].best=Math.max(saved[level].best||0,score);
+      try{localStorage.setItem('codebreaker-save',JSON.stringify(saved));}catch{}
+      $('#statusBadge').textContent='CRACKED';$('#scoreHint').textContent=`+${score} points · ${attempts} ${attempts===1?'guess':'guesses'} · ${$('#timer').textContent}`;
+      setMessage(`ACCESS GRANTED — code cracked in ${attempts} ${attempts===1?'guess':'guesses'}!`,'good');
+    }else{saved.streak=0;try{localStorage.setItem('codebreaker-save',JSON.stringify(saved));}catch{}$('#statusBadge').textContent='LOCKED';$('#scoreHint').textContent='No points this run. Reset and give it another shot.';setMessage(`LOCKED OUT — the code was ${secret}. Launch another mission.`,'bad');}
+    displaySlots();refresh();
+    for(let i=0;i<secret.length;i++){const cell=code.children[i];cell.classList.remove('blank');cell.textContent=secret[i];}
+  }
+  $('#guessForm').addEventListener('submit',e=>{
+    e.preventDefault();if(finished)return;const guess=input.value.trim().toUpperCase();
+    if(!new RegExp(`^[A-Z]{${levels[level].length}}$`).test(guess)){setMessage(`Enter exactly ${levels[level].length} letters (A–Z).`,'bad');return;}
+    if(new Set(guess).size!==guess.length){setMessage('No repeated letters in a code or guess. Try a different letter.','note');return;}
+    if(!started){started=true;timerId=setInterval(()=>{seconds++;clock();},1000);$('#statusBadge').textContent='IN PROGRESS';}
+    attempts++;const result=countMatches(guess);addHistory(guess,result);
+    if(result.exact===secret.length){finish(true);return;}
+    score=Math.max(0,score+result.exact*8+result.close*4-2);refresh();
+    if(attempts>=levels[level].tries){finish(false);return;}
+    const remain=levels[level].tries-attempts;setMessage(`${result.exact} exact, ${result.close} misplaced. ${remain} ${remain===1?'try':'tries'} remain.`);input.value='';input.focus();
   });
-  document.querySelector('#newGame').addEventListener('click', startGame);
-  startGame();
+  $('#hint').addEventListener('click',()=>{
+    if(hintUsed||finished)return;const choices=[];for(let i=0;i<secret.length;i++)if(i!==hintedIndex)choices.push(i);
+    if(!choices.length)return;hintedIndex=choices[Math.floor(Math.random()*choices.length)];hintUsed=true;score=Math.max(0,score-25);displaySlots();refresh();setMessage(`Signal recovered: position ${hintedIndex+1} is ${secret[hintedIndex]}.`,'note');
+  });
+  $('#newGame').addEventListener('click',()=>newGame(level));
+  document.querySelectorAll('.level').forEach(button=>button.addEventListener('click',()=>newGame(button.dataset.level)));
+  refresh();newGame('rookie');
 })();
 </script>
 </body>
