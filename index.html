@@ -19,7 +19,7 @@
 </head>
 <body>
 <div class="shell">
-<div class="top"><div class="brand"><span class="brandmark">⌁</span> Codebreaker</div><div class="top-actions"><button class="sound-toggle" id="soundToggle" aria-pressed="false">♫ Sound off</button><div class="live">System online</div></div></div>
+<div class="top"><div class="brand"><span class="brandmark">⌁</span> Codebreaker</div><div class="top-actions"><button class="sound-toggle" id="soundToggle" aria-pressed="false">♫ Sound off</button><div class="live">Local game</div></div></div>
 <div class="confetti" id="confetti" aria-hidden="true"></div>
 <div class="layout">
 <main class="panel game">
@@ -51,7 +51,7 @@
 <div class="sidecard"><div class="cap">Current run</div><div class="hero-score"><strong id="sideScore">0</strong><span id="statusBadge">READY</span></div><div class="tip" id="scoreHint">Fewer guesses and faster solves earn more points.</div></div>
 <div class="mini-grid"><div class="mini"><span>Win streak</span><strong id="streak">0</strong></div><div class="mini"><span>Best · <i id="bestLevel">Rookie</i></span><strong id="best">—</strong></div></div>
 <div class="sidecard"><div class="cap">Daily word · <span id="dailyDate"></span></div><p class="tip">Four-letter word mission for today. Can you beat your best score?</p><button class="btn secondary daily-play" id="dailyPlay">☀ Play today's challenge</button><div class="tip" id="dailyBest">No daily score yet</div></div>
-<div class="sidecard"><div class="lb-head"><div class="cap">Global leaderboard</div><button class="account-button" id="accountButton">Sign in</button></div><div class="lb-filters"><select id="lbPeriod" aria-label="Leaderboard period"><option value="all">All time</option><option value="today">Today</option></select><select id="lbMode" aria-label="Leaderboard mode"><option value="">All modes</option><option value="words">Real Words</option><option value="random">Random Letters</option></select><select id="lbDifficulty" aria-label="Leaderboard difficulty"><option value="">All levels</option><option value="rookie">Rookie</option><option value="agent">Agent</option><option value="elite">Elite</option><option value="legend">Legend</option></select></div><ol class="lb-list" id="leaderboardList"><li><span class="rank">—</span><span class="player">Leaderboard not connected</span><span class="points">—</span></li></ol><p class="online-info" id="onlineInfo">Connect a shared database to compete online.</p></div>
+<div class="sidecard"><div class="cap">Personal progress</div><div class="mini-grid" style="margin-top:10px"><div class="mini"><span>Missions won</span><strong id="localWins">0</strong></div><div class="mini"><span>Trophies</span><strong id="localTrophyCount">0 / 10</strong></div></div><p class="tip" style="margin:10px 0 0">Progress is saved only in this browser. No account needed.</p></div>
 <div class="sectionlabel tip-title">Scan guide</div>
 <div class="legend"><div><i class="dot exact"></i><span>Right letter, right position</span></div><div><i class="dot close"></i><span>Right letter, wrong position</span></div><div><i class="dot"></i><span>Letter is not in the code</span></div></div>
 <div class="sectionlabel tip-title">Trophies</div><div class="trophies" id="trophies"></div>
@@ -61,7 +61,6 @@
 </div>
 <div class="foot">Your best scores and streak stay on this device.</div>
 </div>
-<dialog class="account-dialog" id="accountDialog"><div class="dialog-top"><h2>Join the leaderboard</h2><button class="close-dialog" id="closeAccount" aria-label="Close">×</button></div><p class="tip">Create a player name to save scores and count toward achievement rarity.</p><div class="auth-tabs"><button type="button" id="loginTab" class="active">Sign in</button><button type="button" id="signupTab">Create account</button></div><form id="authForm"><div id="usernameWrap" hidden><label for="usernameInput">Player name</label><input id="usernameInput" minlength="3" maxlength="18" pattern="[A-Za-z0-9_]+" autocomplete="nickname" placeholder="3–18 letters, numbers, or _"></div><label for="emailInput">Email</label><input id="emailInput" type="email" autocomplete="email" required placeholder="you@example.com"><label for="passwordInput">Password</label><input id="passwordInput" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters"><p class="auth-message" id="authMessage" aria-live="polite"></p><button class="btn auth-submit" id="authSubmit">Sign in</button></form><button class="btn secondary logout" id="logoutButton" hidden>Sign out</button></dialog>
 <script>
 (() => {
   const levels = {
@@ -69,8 +68,6 @@
     elite:{name:'Elite',length:5,tries:8}, legend:{name:'Legend',length:6,tries:7}
   };
   const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  const SUPABASE_URL='https://ctnvqlzyyetexgbfnaow.supabase.co';
-  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_bLyDB7f9zssUM7ois0oiXg_2FZtntj-';
   const words={3:['cat','sun','dog','map','red','owl','fox','ice','cup','key','sky','jam','hat','pen','bus','van','web','box','run','fun'],4:['moon','star','book','code','lock','game','bird','fish','tree','blue','calm','fire','snow','hope','wave','gold','lamp','song','ship','frog'],5:['apple','cloud','shark','tiger','plant','dream','stone','flame','light','music','brave','grape','river','smile','bread','candy','chair','clock','green','train'],6:['planet','garden','rocket','puzzle','forest','castle','silver','beacon','dragon','stream','button','winter','orange','shadow','friend','flower','bright','circle','pencil','island']};
   let level='rookie', mode='random', secret='', attempts=0, score=0, seconds=0, timerId=null, started=false, finished=false, hintUsed=false, hintedIndex=-1, isDaily=false, soundOn=false, audioContext=null;
   const trophyData=[['first','First Crack','Solve a mission','⚡'],['clean','No Hints','Win without a scan','◈'],['bullseye','Bullseye','Crack it on your first guess','◎'],['speed','Speed Runner','Win in 20 seconds or less','⏱'],['legend','Legendary','Beat Legend difficulty','★'],['wordsmith','Wordsmith','Win in Real Words mode','✎'],['cipher','Cipher Pro','Win in Random Letters mode','⌁'],['allrounder','All-Rounder','Win on all four difficulties','◆'],['onfire','On Fire','Build a five-win streak','♨'],['daily','Daily Driver','Finish the daily word','☀']];
@@ -79,30 +76,27 @@
   const dailyWord=()=>{const key=today();return words[4][seedFor('codebreaker-'+key)%words[4].length].toUpperCase();};
   const $=s=>document.querySelector(s);
   const code=$('#codeDisplay'), input=$('#guess'), message=$('#message'), history=$('#history');
-  let saved={};let sbSession=null,authMode='login',playerName='',rarityCache={};
+  let saved={};
   try { saved=JSON.parse(localStorage.getItem('codebreaker-save')||'{}')||{}; } catch { saved={}; }
-  try { sbSession=JSON.parse(sessionStorage.getItem('codebreaker-session')||'null'); } catch { sbSession=null; }
-  const onlineReady=()=>Boolean(SUPABASE_URL&&SUPABASE_PUBLISHABLE_KEY);
-  function saveSession(value){sbSession=value;try{if(value)sessionStorage.setItem('codebreaker-session',JSON.stringify(value));else sessionStorage.removeItem('codebreaker-session');}catch{}updateAccountUI();}
-  async function authRequest(route,body){if(!onlineReady())throw new Error('The shared database is not connected yet.');const response=await fetch(`${SUPABASE_URL}/auth/v1/${route}`,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.msg||data.message||data.error_description||data.error||'Authentication failed.');return data;}
-  async function dbRequest(path,options={},retried=false){if(!onlineReady())throw new Error('The shared database is not connected yet.');const headers={apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:`Bearer ${sbSession?.access_token||SUPABASE_PUBLISHABLE_KEY}`,...(options.headers||{})};if(options.body&&!headers['Content-Type'])headers['Content-Type']='application/json';let response=await fetch(`${SUPABASE_URL}/rest/v1/${path}`,{...options,headers});if(response.status===401&&!retried&&sbSession?.refresh_token){const refreshed=await authRequest('token?grant_type=refresh_token',{refresh_token:sbSession.refresh_token});saveSession(refreshed);return dbRequest(path,options,true);}const raw=await response.text();let data;try{data=raw?JSON.parse(raw):null;}catch{data=raw;}if(!response.ok)throw new Error(data?.message||data?.hint||data?.details||`Database request failed (${response.status}).`);return data;}
   function setMessage(text,kind=''){message.textContent=text;message.className='message'+(kind?' '+kind:'');}
   function playTone(freq=620,duration=.12){if(!soundOn)return;try{audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.frequency.value=freq;osc.type='sine';gain.gain.setValueAtTime(.07,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+duration);osc.connect(gain);gain.connect(audioContext.destination);osc.start();osc.stop(audioContext.currentTime+duration);}catch{}}
-  function renderTrophies(){const earned=new Set(saved.achievements||[]);$('#trophies').replaceChildren();for(const [id,name,desc,icon] of trophyData){const card=document.createElement('div');card.className='trophy'+(earned.has(id)?' unlocked':'');const mark=document.createElement('span');mark.className='icon';mark.textContent=icon;const title=document.createElement('b');title.textContent=name;const detail=document.createElement('small');detail.textContent=earned.has(id)?'Unlocked':desc;const rarity=document.createElement('small');rarity.className='rarity';rarity.textContent=rarityCache[id]!==undefined?`${rarityCache[id]}% of players`:'Global rarity pending';card.append(mark,title,detail,rarity);$('#trophies').append(card);}}
-  function unlockTrophy(id){saved.achievements=saved.achievements||[];if(!saved.achievements.includes(id)){saved.achievements.push(id);if(sbSession)submitAchievement(id).catch(()=>{});}renderTrophies();try{localStorage.setItem('codebreaker-save',JSON.stringify(saved));}catch{}}
+  function renderTrophies(){
+    const earned=new Set(saved.achievements||[]);
+    $('#trophies').replaceChildren();
+    for(const [id,name,desc,icon] of trophyData){
+      const card=document.createElement('div');
+      card.className='trophy'+(earned.has(id)?' unlocked':'');
+      const mark=document.createElement('span');mark.className='icon';mark.textContent=icon;
+      const title=document.createElement('b');title.textContent=name;
+      const detail=document.createElement('small');detail.textContent=earned.has(id)?'Unlocked':desc;
+      card.append(mark,title,detail);$('#trophies').append(card);
+    }
+    $('#localTrophyCount').textContent=earned.size+' / '+trophyData.length;
+    $('#localWins').textContent=String(saved.stats?.wins||0);
+  }
+  function unlockTrophy(id){saved.achievements=saved.achievements||[];if(!saved.achievements.includes(id)){saved.achievements.push(id);}renderTrophies();try{localStorage.setItem('codebreaker-save',JSON.stringify(saved));}catch{}}
   function renderDaily(){const date=today(),[year,month,day]=date.split('-').map(Number);$('#dailyDate').textContent=new Date(year,month-1,day).toLocaleDateString(undefined,{month:'short',day:'numeric'});const record=saved.daily?.[date];$('#dailyBest').textContent=record?`Today's best: ${record.best} points`:'No daily score yet';}
   function celebrate(){const layer=$('#confetti');layer.replaceChildren();const colors=['#5ce1d2','#ffc65c','#ff6b8a','#67e3a4','#b79cff'];for(let i=0;i<55;i++){const bit=document.createElement('i');bit.style.left=Math.random()*100+'%';bit.style.background=colors[i%colors.length];bit.style.animationDelay=Math.random()*.5+'s';bit.style.transform=`rotate(${Math.random()*360}deg)`;layer.append(bit);}setTimeout(()=>layer.replaceChildren(),2400);}
-  function updateAccountUI(){const signedIn=Boolean(sbSession?.user?.id);$('#accountButton').textContent=signedIn?(playerName||'Player'):'Sign in';$('#onlineInfo').textContent=!onlineReady()?'Connect a Supabase project to compete online.':signedIn?`Signed in as ${playerName||'Player'} · scores sync online`:'Sign in to submit scores and join the leaderboard.';$('#logoutButton').hidden=!signedIn;$('#authSubmit').hidden=signedIn;$('#authForm').hidden=signedIn;if(signedIn)$('#authMessage').textContent=`Signed in as ${playerName||'Player'}.`;
-  }
-  function setAuthMode(mode){authMode=mode;$('#usernameWrap').hidden=mode!=='signup';$('#loginTab').classList.toggle('active',mode==='login');$('#signupTab').classList.toggle('active',mode==='signup');$('#authSubmit').textContent=mode==='signup'?'Create account':'Sign in';$('#passwordInput').autocomplete=mode==='signup'?'new-password':'current-password';}
-  async function submitAchievement(id){if(!sbSession?.user?.id)return;await dbRequest('player_achievements',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({user_id:sbSession.user.id,achievement_id:id})});}
-  async function submitRemoteScore(){if(!sbSession?.user?.id)return;await dbRequest('game_scores',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:sbSession.user.id,mode,difficulty:level,score,attempts,duration_seconds:seconds,daily_date:isDaily?today():null,played_on:today()})});loadLeaderboard();}
-  async function loadLeaderboard(){const list=$('#leaderboardList');if(!onlineReady()){updateAccountUI();return;}try{const rows=await dbRequest('rpc/get_global_leaderboard',{method:'POST',body:JSON.stringify({p_period:$('#lbPeriod').value,p_mode:$('#lbMode').value||null,p_difficulty:$('#lbDifficulty').value||null,p_day:today()})});list.replaceChildren();if(!rows?.length){const item=document.createElement('li');item.innerHTML='<span class="rank">—</span><span class="player">No scores yet</span><span class="points">—</span>';list.append(item);return;}for(const row of rows){const item=document.createElement('li');const rank=document.createElement('span');rank.className='rank';rank.textContent=`#${row.place}`;const player=document.createElement('span');player.className='player';player.textContent=row.username;const points=document.createElement('span');points.className='points';points.textContent=String(row.score);item.append(rank,player,points);list.append(item);}}
-  catch(error){$('#onlineInfo').textContent=error.message;}}
-  async function loadRarity(){if(!onlineReady())return;try{const rows=await dbRequest('rpc/get_achievement_rarity',{method:'POST',body:'{}'});rarityCache={};for(const row of rows||[])rarityCache[row.achievement_id]=Number(row.rarity_percent).toFixed(1);renderTrophies();}catch(error){$('#onlineInfo').textContent=error.message;}}
-  async function syncAchievements(){if(!sbSession?.user?.id)return;const rows=await dbRequest(`player_achievements?user_id=eq.${sbSession.user.id}&select=achievement_id`);saved.achievements=saved.achievements||[];for(const row of rows||[])if(!saved.achievements.includes(row.achievement_id))saved.achievements.push(row.achievement_id);for(const id of saved.achievements)await submitAchievement(id);try{localStorage.setItem('codebreaker-save',JSON.stringify(saved));}catch{}renderTrophies();}
-  async function syncProfileName(){if(!sbSession?.user?.id)return;const rows=await dbRequest(`player_profiles?user_id=eq.${sbSession.user.id}&select=username`);playerName=rows?.[0]?.username||sbSession.user.user_metadata?.username||'Player';updateAccountUI();}
-  async function initOnline(){updateAccountUI();if(!onlineReady())return;try{if(sbSession?.refresh_token){const refreshed=await authRequest('token?grant_type=refresh_token',{refresh_token:sbSession.refresh_token});saveSession(refreshed);await syncProfileName();await syncAchievements();}await Promise.all([loadLeaderboard(),loadRarity()]);}catch(error){$('#onlineInfo').textContent=error.message;}}
   function clock(){const m=String(Math.floor(seconds/60)).padStart(2,'0'),s=String(seconds%60).padStart(2,'0');$('#timer').textContent=m+':'+s;}
   function shuffleLetters(){const bag=alphabet.split('');for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}return bag;}
   function displaySlots(){code.replaceChildren();for(let i=0;i<levels[level].length;i++){const span=document.createElement('span');span.className='cell blank'+(i===hintedIndex?' hinted':'');span.textContent=i===hintedIndex?secret[i]:'?';code.append(span);}}
@@ -148,7 +142,7 @@
       if(isDaily){saved.daily=saved.daily||{};const record=saved.daily[today()]||{best:0};record.best=Math.max(record.best,score);saved.daily[today()]=record;unlockTrophy('daily');}
       unlockTrophy('first');if(!hintUsed)unlockTrophy('clean');if(attempts===1)unlockTrophy('bullseye');if(seconds<=20)unlockTrophy('speed');if(level==='legend')unlockTrophy('legend');if(saved.wonLevels.length===4)unlockTrophy('allrounder');if(saved.streak>=5)unlockTrophy('onfire');
       try{localStorage.setItem('codebreaker-save',JSON.stringify(saved));}catch{}
-      if(sbSession)submitRemoteScore().catch(error=>$('#onlineInfo').textContent=error.message);
+      
       $('#statusBadge').textContent='CRACKED';$('#scoreHint').textContent=`+${score} points · includes +${streakBonus} streak bonus · ${attempts} ${attempts===1?'guess':'guesses'} · ${$('#timer').textContent}`;celebrate();playTone(880,.22);
       setMessage(`ACCESS GRANTED — code cracked in ${attempts} ${attempts===1?'guess':'guesses'}!`,'good');
     }else{saved.streak=0;try{localStorage.setItem('codebreaker-save',JSON.stringify(saved));}catch{}$('#statusBadge').textContent='LOCKED';$('#scoreHint').textContent='No points this run. Reset and give it another shot.';setMessage(`LOCKED OUT — the code was ${secret}. Launch another mission.`,'bad');}
@@ -169,18 +163,12 @@
     if(hintUsed||finished)return;const choices=[];for(let i=0;i<secret.length;i++)if(i!==hintedIndex)choices.push(i);
     if(!choices.length)return;hintedIndex=choices[Math.floor(Math.random()*choices.length)];hintUsed=true;score=Math.max(0,score-25);displaySlots();refresh();setMessage(`Signal recovered: position ${hintedIndex+1} is ${secret[hintedIndex]}.`,'note');
   });
-  $('#accountButton').addEventListener('click',()=>{$('#authMessage').textContent=onlineReady()?'Sign in to save scores and sync achievements.':'Supabase project setup is still needed.';$('#accountDialog').showModal();});
-  $('#closeAccount').addEventListener('click',()=>$('#accountDialog').close());
-  $('#loginTab').addEventListener('click',()=>setAuthMode('login'));$('#signupTab').addEventListener('click',()=>setAuthMode('signup'));
-  $('#authForm').addEventListener('submit',async event=>{event.preventDefault();const email=$('#emailInput').value.trim(),password=$('#passwordInput').value;$('#authMessage').textContent='Connecting…';try{let data;if(authMode==='signup'){const username=$('#usernameInput').value.trim();if(!/^[A-Za-z0-9_]{3,18}$/.test(username))throw new Error('Choose a 3–18 character player name using letters, numbers, or underscores.');data=await authRequest('signup',{email,password,data:{username}});if(!data.access_token){$('#authMessage').textContent='Check your email to confirm your account, then sign in here.';return;}}else{data=await authRequest('token?grant_type=password',{email,password});}saveSession(data);await syncProfileName();await syncAchievements();await Promise.all([loadLeaderboard(),loadRarity()]);$('#authMessage').textContent=`Welcome, ${playerName}!`;setTimeout(()=>$('#accountDialog').close(),900);}catch(error){$('#authMessage').textContent=error.message;}});
-  $('#logoutButton').addEventListener('click',async()=>{try{if(sbSession?.access_token)await fetch(`${SUPABASE_URL}/auth/v1/logout`,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:`Bearer ${sbSession.access_token}`}});}catch{}saveSession(null);playerName='';$('#authMessage').textContent='Signed out.';loadLeaderboard();});
-  ['lbPeriod','lbMode','lbDifficulty'].forEach(id=>$('#'+id).addEventListener('change',loadLeaderboard));
   $('#newGame').addEventListener('click',()=>newGame(level,mode));
   $('#dailyPlay').addEventListener('click',()=>newGame('agent','words',true));
   $('#soundToggle').addEventListener('click',()=>{soundOn=!soundOn;$('#soundToggle').setAttribute('aria-pressed',String(soundOn));$('#soundToggle').textContent=soundOn?'♫ Sound on':'♫ Sound off';if(soundOn)playTone(680,.1);});
   document.querySelectorAll('.level').forEach(button=>button.addEventListener('click',()=>newGame(button.dataset.level)));
   document.querySelectorAll('.mode').forEach(button=>button.addEventListener('click',()=>newGame(level,button.dataset.mode)));
-  refresh();newGame('rookie');initOnline();
+  refresh();newGame('rookie');
 })();
 </script>
 </body>
