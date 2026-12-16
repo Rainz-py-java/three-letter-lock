@@ -50,7 +50,7 @@
 <h2>Mission control</h2>
 <div class="sidecard"><div class="cap">Current run</div><div class="hero-score"><strong id="sideScore">0</strong><span id="statusBadge">READY</span></div><div class="tip" id="scoreHint">Fewer guesses and faster solves earn more points.</div></div>
 <div class="mini-grid"><div class="mini"><span>Win streak</span><strong id="streak">0</strong></div><div class="mini"><span>Best · <i id="bestLevel">Rookie</i></span><strong id="best">—</strong></div></div>
-<div class="sidecard"><div class="cap">Daily word · <span id="dailyDate"></span></div><p class="tip">One shared four-letter word challenge for today. Can you beat your best score?</p><button class="btn secondary daily-play" id="dailyPlay">☀ Play today's challenge</button><div class="tip" id="dailyBest">No daily score yet</div></div>
+<div class="sidecard"><div class="cap">Daily word · <span id="dailyDate"></span></div><p class="tip">Four-letter word mission for today. Can you beat your best score?</p><button class="btn secondary daily-play" id="dailyPlay">☀ Play today's challenge</button><div class="tip" id="dailyBest">No daily score yet</div></div>
 <div class="sectionlabel tip-title">Scan guide</div>
 <div class="legend"><div><i class="dot exact"></i><span>Right letter, right position</span></div><div><i class="dot close"></i><span>Right letter, wrong position</span></div><div><i class="dot"></i><span>Letter is not in the code</span></div></div>
 <div class="sectionlabel tip-title">Trophies</div><div class="trophies" id="trophies"></div>
@@ -70,7 +70,7 @@
   const words={3:['cat','sun','dog','map','red','owl','fox','ice','cup','key','sky','jam','hat','pen','bus','van','web','box','run','fun'],4:['moon','star','book','code','lock','game','bird','fish','tree','blue','calm','fire','snow','hope','wave','gold','lamp','song','ship','frog'],5:['apple','cloud','shark','tiger','plant','dream','stone','flame','light','music','brave','grape','river','smile','bread','candy','chair','clock','green','train'],6:['planet','garden','rocket','puzzle','forest','castle','silver','beacon','dragon','stream','button','winter','orange','shadow','friend','flower','bright','circle','pencil','island']};
   let level='rookie', mode='random', secret='', attempts=0, score=0, seconds=0, timerId=null, started=false, finished=false, hintUsed=false, hintedIndex=-1, isDaily=false, soundOn=false, audioContext=null;
   const trophyData=[['first','First Crack','Solve a mission','⚡'],['clean','No Hints','Win without a scan','◈'],['legend','Legendary','Beat Legend difficulty','★'],['daily','Daily Driver','Finish the daily word','☀']];
-  const today=()=>new Date().toISOString().slice(0,10);
+  const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
   const seedFor=text=>{let h=2166136261;for(const c of text)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
   const dailyWord=()=>{const key=today();return words[4][seedFor('codebreaker-'+key)%words[4].length].toUpperCase();};
   const $=s=>document.querySelector(s);
@@ -81,7 +81,7 @@
   function playTone(freq=620,duration=.12){if(!soundOn)return;try{audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.frequency.value=freq;osc.type='sine';gain.gain.setValueAtTime(.07,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+duration);osc.connect(gain);gain.connect(audioContext.destination);osc.start();osc.stop(audioContext.currentTime+duration);}catch{}}
   function renderTrophies(){const earned=new Set(saved.achievements||[]);$('#trophies').replaceChildren();for(const [id,name,desc,icon] of trophyData){const card=document.createElement('div');card.className='trophy'+(earned.has(id)?' unlocked':'');const mark=document.createElement('span');mark.className='icon';mark.textContent=icon;const title=document.createElement('b');title.textContent=name;const detail=document.createElement('small');detail.textContent=earned.has(id)?'Unlocked':desc;card.append(mark,title,detail);$('#trophies').append(card);}}
   function unlockTrophy(id){saved.achievements=saved.achievements||[];if(!saved.achievements.includes(id))saved.achievements.push(id);renderTrophies();}
-  function renderDaily(){const date=today();$('#dailyDate').textContent=new Date(date+'T12:00:00Z').toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'});const record=saved.daily?.[date];$('#dailyBest').textContent=record?`Today's best: ${record.best} points`:'No daily score yet';}
+  function renderDaily(){const date=today(),[year,month,day]=date.split('-').map(Number);$('#dailyDate').textContent=new Date(year,month-1,day).toLocaleDateString(undefined,{month:'short',day:'numeric'});const record=saved.daily?.[date];$('#dailyBest').textContent=record?`Today's best: ${record.best} points`:'No daily score yet';}
   function celebrate(){const layer=$('#confetti');layer.replaceChildren();const colors=['#5ce1d2','#ffc65c','#ff6b8a','#67e3a4','#b79cff'];for(let i=0;i<55;i++){const bit=document.createElement('i');bit.style.left=Math.random()*100+'%';bit.style.background=colors[i%colors.length];bit.style.animationDelay=Math.random()*.5+'s';bit.style.transform=`rotate(${Math.random()*360}deg)`;layer.append(bit);}setTimeout(()=>layer.replaceChildren(),2400);}
   function clock(){const m=String(Math.floor(seconds/60)).padStart(2,'0'),s=String(seconds%60).padStart(2,'0');$('#timer').textContent=m+':'+s;}
   function shuffleLetters(){const bag=alphabet.split('');for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}return bag;}
@@ -156,6 +156,7 @@
 </script>
 </body>
 </html>
+
 
 
 
