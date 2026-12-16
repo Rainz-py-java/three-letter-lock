@@ -109,18 +109,22 @@ $$;
 
 create or replace function public.get_achievement_rarity()
 returns table (achievement_id text, unlocked_players bigint, total_players bigint, rarity_percent numeric)
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  with population as (select count(*)::bigint as total from public.player_profiles),
-       unlocked as (select a.achievement_id, count(distinct a.user_id)::bigint as count
-                    from public.player_achievements a group by a.achievement_id)
-  select u.achievement_id, u.count, population.total,
+language sql stable security definer set search_path = public as $$
+  with achievement_types(achievement_id) as (
+    values ('first'),('clean'),('bullseye'),('speed'),('legend'),('wordsmith'),('cipher'),('allrounder'),('onfire'),('daily')
+  ),
+  population as (select count(*)::bigint as total from public.player_profiles),
+  unlocked as (
+    select a.achievement_id, count(distinct a.user_id)::bigint as count
+    from public.player_achievements a group by a.achievement_id
+  )
+  select types.achievement_id, coalesce(unlocked.count,0), population.total,
          case when population.total = 0 then 0::numeric
-              else round(100.0 * u.count / population.total, 1) end
-  from unlocked u cross join population;
+              else round(100.0 * coalesce(unlocked.count,0) / population.total, 1) end
+  from achievement_types types
+  cross join population
+  left join unlocked on unlocked.achievement_id = types.achievement_id
+  order by types.achievement_id;
 $$;
 
 grant usage on schema public to anon, authenticated;
